@@ -28,7 +28,6 @@ import type { Module, ModuleExports, ModuleFactory, WebpackRequire } from "@venc
 import type { AnyModuleFactory, AnyWebpackRequire } from "./types";
 import MainPatcher from "@bd/core/patcher";
 import PluginManager from "@bd/core/pluginmanager";
-import { getModule } from "@bd/webpack";
 
 const logger = new Logger("Webpack");
 
@@ -129,6 +128,9 @@ let done = false;
 let loadingModules = 1;
 let moduleLoadTimeout: ReturnType<typeof setTimeout> | null = null;
 
+let resolveIdleLoadReady: () => void;
+export const idleLoadReady = new Promise<void>(r => resolveIdleLoadReady = r);
+
 function onLoadStart() {
     loadingModules++;
     if (moduleLoadTimeout) {
@@ -146,7 +148,7 @@ function onLoadEnd() {
     if (moduleLoadTimeout) clearTimeout(moduleLoadTimeout);
     moduleLoadTimeout = setTimeout(() => {
         done = true;
-        PluginManager.startPlugins("idle");
+        resolveIdleLoadReady();
         MainPatcher.unpatchAll("WebpackRequire");
     }, 50);
 }

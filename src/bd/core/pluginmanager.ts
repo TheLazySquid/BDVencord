@@ -5,6 +5,7 @@ import { Logger } from "@utils/Logger";
 import { parseJSDoc } from "@bd/utils/jsdoc";
 import { Settings } from "@api/Settings";
 import toasts from "@bd/stores/toasts";
+import { idleLoadReady } from "@webpack";
 
 const logger = new Logger("PluginManager", "#3E82E5", "BDVencord");
 
@@ -60,6 +61,7 @@ export default new class PluginManager extends AddonManager {
     initialized = new Promise<void>(res => this._initResolve = res);
 
     async initialize() {
+        idleLoadReady.then(() => this.startPlugins("idle"));
         const pluginInfo = await VencordNative.bd.getPlugins();
         for (const info of pluginInfo) {
             const plugin = this.initPlugin(info);
